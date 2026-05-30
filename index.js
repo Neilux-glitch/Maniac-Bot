@@ -96,20 +96,12 @@ client.once("ready", () => {
 // MESSAGE
 client.on("messageCreate", async (message) => {
 
-  console.log("📩 mensaje recibido en:", message.channel.id);
-
   if (message.author.bot) return;
-
   if (message.channel.id !== CHANNEL_ID) return;
 
   const attachments = [...message.attachments.values()];
 
-  console.log("📎 attachments:", attachments.length);
-
-  if (attachments.length < 2) {
-    console.log("❌ No hay 2 imágenes");
-    return;
-  }
+  if (attachments.length < 2) return;
 
   const isImage = (url) =>
     url.includes(".png") ||
@@ -117,10 +109,7 @@ client.on("messageCreate", async (message) => {
     url.includes(".jpeg") ||
     url.includes(".webp");
 
-  if (!attachments.every(a => isImage(a.url))) {
-    console.log("❌ No son imágenes válidas");
-    return;
-  }
+  if (!attachments.every(a => isImage(a.url))) return;
 
   const avatar = attachments[0].url;
   const banner = attachments[1].url;
@@ -144,11 +133,11 @@ client.on("messageCreate", async (message) => {
     ctx.fillStyle = "rgba(0,0,0,0.35)";
     ctx.fillRect(0, 0, 900, 500);
 
-    // banner grande
-    roundRect(ctx, 140, 50, 720, 260, 35);
+    // BANNER MÁS GRANDE
+    roundRect(ctx, 120, 40, 760, 290, 35);
     ctx.save();
     ctx.clip();
-    ctx.drawImage(bannerImg, 140, 50, 720, 260);
+    ctx.drawImage(bannerImg, 120, 40, 760, 290);
     ctx.restore();
 
     const color = getAverageColor(avatarImg);
@@ -159,19 +148,19 @@ client.on("messageCreate", async (message) => {
     ctx.shadowColor = neon;
     ctx.shadowBlur = 30;
 
-    roundRect(ctx, 140, 50, 720, 260, 35);
+    roundRect(ctx, 120, 40, 760, 290, 35);
     ctx.stroke();
 
-    // avatar grande
+    // AVATAR MÁS GRANDE
     ctx.save();
     ctx.beginPath();
-    ctx.arc(190, 330, 95, 0, Math.PI * 2);
+    ctx.arc(200, 340, 110, 0, Math.PI * 2);
     ctx.clip();
-    ctx.drawImage(avatarImg, 95, 235, 190, 190);
+    ctx.drawImage(avatarImg, 85, 225, 220, 220);
     ctx.restore();
 
     ctx.beginPath();
-    ctx.arc(190, 330, 100, 0, Math.PI * 2);
+    ctx.arc(200, 340, 115, 0, Math.PI * 2);
     ctx.strokeStyle = neon;
     ctx.lineWidth = 5;
     ctx.shadowColor = neon;
@@ -191,6 +180,7 @@ client.on("messageCreate", async (message) => {
     );
 
     const msg = await message.channel.send({
+      content: `From: <@${message.author.id}>`,
       files: [attachment],
       components: [row]
     });
